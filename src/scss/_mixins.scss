@@ -1,0 +1,45 @@
+@use 'variables' as v;
+
+// ==========================================================================
+// REUSABLE MIXINS
+// ==========================================================================
+
+@mixin mobile-only-media {
+  @media (max-width: v.$bp-mobile-max) {
+    @content;
+  }
+}
+
+@mixin grain-overlay($opacity: 0.045) {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: $opacity;
+    background-image: v.$grain-svg;
+  }
+}
+
+@mixin frosted-glass($bg: rgba(246, 245, 242, 0.78), $blur: 18px) {
+  background: $bg;
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
+}
+
+@mixin flex-track($duration, $animation-name) {
+  display: flex;
+  width: max-content;
+  animation: $animation-name $duration linear infinite;
+}
+
+@mixin pill-base($px: 1rem, $py: 0.375rem, $font-size: 0.75rem) {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: $py $px;
+  font-size: $font-size;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}

@@ -1,0 +1,76 @@
+@use 'variables' as v;
+@use 'mixins' as m;
+
+// ==========================================================================
+// BASE, TYPOGRAPHY & RESPONSIVE SHELL
+// ==========================================================================
+
+:root {
+  --alabaster: #{v.$alabaster};
+  --alabaster-deep: #{v.$alabaster-deep};
+  --obsidian: #{v.$obsidian};
+  --obsidian-soft: #{v.$obsidian-soft};
+  --vermilion: #{v.$vermilion};
+  --vermilion-hover: #{v.$vermilion-hover};
+  --manila: #{v.$manila};
+  --manila-dark: #{v.$manila-dark};
+  --gold-muted: #{v.$gold-muted};
+  --ink-dark: #{v.$ink-dark};
+  --ink-light: #{v.$ink-light};
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: v.$font-sans;
+  background-color: v.$obsidian-bg;
+  color: v.$ink-light;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+
+  &.is-modal-open {
+    overflow: hidden;
+  }
+}
+
+.font-display {
+  font-family: v.$font-display;
+  letter-spacing: 0.01em;
+}
+
+.font-serif-ed {
+  font-family: v.$font-serif;
+}
+
+.font-mono-tech {
+  font-family: v.$font-mono;
+}
+
+// Responsive Experience Visibility (Desktop >= 1024px, Mobile <= 1023px)
+// Only hide the inactive breakpoint so utility display classes (e.g. flex, grid) work normally.
+@media (min-width: 1024px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+@include m.mobile-only-media {
+  .desktop-only {
+    display: none !important;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -1,0 +1,248 @@
+@use 'variables' as v;
+@use 'mixins' as m;
+
+// ==========================================================================
+// INTERACTIVE COMPONENTS, NAVIGATION, PILLS & FORM CONTROLS
+// ==========================================================================
+
+// Sticky Desktop Header Navigation
+.desktop-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: rgba(239, 236, 231, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(20, 20, 19, 0.1);
+}
+
+.nav-pill-link {
+  padding: 0.375rem 1rem;
+  border-radius: 9999px;
+  color: #3f3c37;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    background-color: rgba(227, 224, 217, 0.7);
+    color: v.$ink-dark;
+  }
+
+  &.is-active {
+    background-color: #e3e0d9;
+    color: v.$ink-dark;
+  }
+}
+
+.mobile-nav-link {
+  transition: color 0.2s ease;
+
+  &:hover,
+  &.is-active {
+    color: v.$vermilion;
+  }
+}
+
+// Practice Dossier Cards
+.dossier-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s v.$ease-editorial, box-shadow 0.4s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-6px);
+  }
+}
+
+// Chambers HUD Labels & Process Timeline
+.chamber-label {
+  border-color: rgba(255, 255, 255, 0.15);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &.is-active {
+    border-color: v.$vermilion;
+  }
+}
+
+.process-step {
+  .step-dot {
+    background-color: v.$vermilion;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  &.is-active .step-dot {
+    background-color: #ffffff;
+    transform: scale(1.25);
+  }
+}
+
+// Mobile Carousel Pagination Dots
+.carousel-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.3);
+  transition: all 0.2s ease;
+
+  &.is-active {
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: #ffffff;
+  }
+}
+
+// Desktop Booking Chamber Selector
+.bk-ch-btn {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border-radius: 9999px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  transition: all 0.2s ease;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #c8c3bc;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .bk-ch-check {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  &.is-active {
+    background-color: v.$vermilion;
+    border-color: v.$vermilion;
+    color: #ffffff;
+
+    .bk-ch-check {
+      background-color: #ffffff;
+      border-color: #ffffff;
+      color: v.$vermilion;
+    }
+  }
+}
+
+// Desktop Matter & Slot Pills
+.bk-matter-btn {
+  @include m.pill-base(1rem, 0.375rem, 12px);
+  border: 1px solid rgba(20, 20, 19, 0.2);
+  color: #2b2926;
+
+  &:hover {
+    border-color: v.$ink-dark;
+  }
+
+  &.is-active {
+    background-color: v.$ink-dark;
+    border-color: v.$ink-dark;
+    color: #ffffff;
+  }
+}
+
+.bk-slot-btn {
+  @include m.pill-base(1rem, 0.375rem, 12px);
+  border: 1px solid rgba(20, 20, 19, 0.2);
+  color: #2b2926;
+
+  &:hover {
+    border-color: v.$vermilion;
+  }
+
+  &.is-active {
+    background-color: v.$vermilion;
+    border-color: v.$vermilion;
+    color: #ffffff;
+  }
+}
+
+// Mobile Booking Sheet Pills
+.m-matter-btn {
+  @include m.pill-base(0.75rem, 0.375rem, 11.5px);
+  border: 1px solid rgba(20, 20, 19, 0.2);
+  color: #2b2926;
+
+  &.is-active {
+    background-color: v.$vermilion;
+    border-color: v.$vermilion;
+    color: #ffffff;
+  }
+}
+
+.m-bk-ch-btn,
+.m-slot-btn {
+  @include m.pill-base(0.75rem, 0.375rem, 11.5px);
+  border: 1px solid rgba(20, 20, 19, 0.2);
+  color: #2b2926;
+
+  &.is-active {
+    border-color: v.$ink-dark;
+    background-color: #ffffff;
+    color: v.$ink-dark;
+  }
+}
+
+.m-slot-btn {
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+// Form Inputs
+.booking-label {
+  display: block;
+  font-family: v.$font-mono;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #2b2926;
+  text-transform: uppercase;
+}
+
+.booking-input {
+  width: 100%;
+  background: transparent;
+  border-bottom: 1px solid rgba(20, 20, 19, 0.4);
+  padding: 0.5rem 0;
+  font-size: 14px;
+  color: v.$ink-dark;
+  transition: border-color 0.2s ease;
+
+  &::placeholder {
+    color: v.$ink-muted-light;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: v.$vermilion;
+  }
+}
+
+.mobile-booking-input {
+  width: 100%;
+  border-radius: 10px;
+  background-color: #ffffff;
+  border: 1px solid rgba(20, 20, 19, 0.15);
+  padding: 0.625rem 0.875rem;
+  font-size: 13.5px;
+  color: v.$ink-dark;
+
+  &:focus {
+    outline: none;
+    border-color: v.$vermilion;
+  }
+}

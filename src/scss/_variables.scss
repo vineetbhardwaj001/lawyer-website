@@ -1,0 +1,31 @@
+// ==========================================================================
+// DESIGN TOKENS & VARIABLES
+// ==========================================================================
+
+$alabaster: #efece7;
+$alabaster-deep: #e5e1d9;
+$alabaster-card: #f4f2ec;
+$obsidian: #0e0c0a;
+$obsidian-bg: #080706;
+$obsidian-soft: #141311;
+$obsidian-panel: #11100e;
+$obsidian-card: #171614;
+$vermilion: #e6511a;
+$vermilion-hover: #cf4410;
+$manila: #efe6ce;
+$manila-dark: #dfd2b2;
+$gold-muted: #c89b54;
+$ink-dark: #141413;
+$ink-light: #f5f2eb;
+$ink-muted-dark: #5b564e;
+$ink-muted-light: #8a847c;
+
+$font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+$font-display: 'Anton', Impact, sans-serif;
+$font-serif: 'Playfair Display', Georgia, serif;
+$font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+$bp-mobile-max: 1023px;
+$ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+$grain-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
