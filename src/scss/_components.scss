@@ -5,14 +5,16 @@
 // INTERACTIVE COMPONENTS, NAVIGATION, PILLS & FORM CONTROLS
 // ==========================================================================
 
-// Sticky Desktop Header Navigation
+// Hero Top Headers (Only in Section 01 — not overlapping lower sections)
 .desktop-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
-  background-color: rgba(239, 236, 231, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(20, 20, 19, 0.1);
+}
+
+.mobile-header {
+  position: relative;
+  z-index: 40;
   border-bottom: 1px solid rgba(20, 20, 19, 0.1);
 }
 
@@ -67,14 +69,67 @@
 
 .process-step {
   .step-dot {
-    background-color: v.$vermilion;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    background-color: rgba(230, 81, 26, 0.45);
+    border: 1.5px solid rgba(230, 81, 26, 0.85);
+    transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
   }
 
-  &.is-active .step-dot {
-    background-color: #ffffff;
-    transform: scale(1.25);
+  .step-num-badge {
+    font-family: v.$font-display;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #9e9890;
+    transition: all 0.3s v.$ease-editorial;
   }
+
+  .step-title {
+    color: #b8b2aa;
+    transition: color 0.3s ease;
+  }
+
+  .step-desc {
+    color: #7d7870;
+    transition: color 0.3s ease;
+  }
+
+  &.is-active {
+    .step-dot {
+      background-color: v.$vermilion;
+      border-color: #ffffff;
+      transform: scale(1.1);
+    }
+
+    .step-num-badge {
+      background-color: v.$vermilion;
+      border-color: v.$vermilion;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(230, 81, 26, 0.45);
+    }
+
+    .step-title {
+      color: #f5f2eb;
+    }
+
+    .step-desc {
+      color: #ccc6bd;
+    }
+  }
+}
+
+.process-orb {
+  position: absolute;
+  left: 1px;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 0 0 5px rgba(230, 81, 26, 0.38);
+  pointer-events: none;
+  z-index: 20;
+  will-change: transform;
 }
 
 // Mobile Carousel Pagination Dots

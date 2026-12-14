@@ -81,11 +81,64 @@
   filter: brightness(1.18);
 }
 
+// Section & Card Motion Utilities
+.statue-3d-stage {
+  perspective: 1200px;
+}
+
+.statue-3d-img {
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.testimonial-card {
+  transition: transform 0.38s v.$ease-editorial, box-shadow 0.38s ease, border-color 0.3s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.dossier-active-sheet {
+  animation: dossierSheetIn 0.38s v.$ease-editorial both;
+}
+
+@keyframes dossierSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Mobile Scroll Reveal
+.m-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s v.$ease-editorial, transform 0.6s v.$ease-editorial;
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .kinetic-row-left,
   .kinetic-row-right,
-  .reticle-ring {
+  .reticle-ring,
+  .dossier-active-sheet {
     animation: none;
+  }
+
+  .m-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

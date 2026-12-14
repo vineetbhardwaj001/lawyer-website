@@ -61,7 +61,7 @@ export default function BookingModal({ isOpen, initialMatter, initialChamber, on
       role="dialog"
       aria-modal="true"
       aria-label="Schedule a Confidential Consultation"
-      className="fixed inset-0 z-50 modal-backdrop overflow-y-auto"
+      className="fixed inset-0 z-50 modal-backdrop overflow-y-auto no-scrollbar"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -74,28 +74,28 @@ export default function BookingModal({ isOpen, initialMatter, initialChamber, on
         }}
       >
         <div className="my-auto w-full max-w-[1160px] rounded-[16px] overflow-hidden shadow-2xl grid grid-cols-12 border border-white/10">
-          <div className="col-span-5 relative bg-[#11100E] text-[#F5F2EB] p-8 xl:p-10 flex flex-col justify-between overflow-hidden booking-obsidian-col">
+          <div className="col-span-5 relative bg-[#11100E] text-[#F5F2EB] p-7 xl:p-8 flex flex-col justify-between overflow-hidden booking-obsidian-col">
             <div>
               <div className="font-serif-ed text-[16px] tracking-[0.04em] uppercase">SANDHYA GUPTA &amp; ASSOCIATES</div>
               <div className="font-mono-tech text-[9px] tracking-[0.18em] text-[#8A847C] uppercase mt-0.5">ADVOCATES &amp; SOLICITORS</div>
 
-              <div className="mt-9 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6511A]/15 border border-[#E6511A]/40 font-mono-tech text-[9.5px] tracking-[0.12em] text-[#F28C63] uppercase">
+              <div className="mt-6 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6511A]/15 border border-[#E6511A]/40 font-mono-tech text-[9.5px] tracking-[0.12em] text-[#F28C63] uppercase">
                 <span>&#128274;</span>
                 <span>ATTORNEY-CLIENT PRIVILEGE</span>
               </div>
 
-              <h3 className="mt-4 font-serif-ed font-bold text-[40px] xl:text-[44px] leading-[1.03] tracking-[-0.01em] uppercase text-white">
+              <h3 className="mt-3 font-serif-ed font-bold text-[36px] xl:text-[40px] leading-[1.03] tracking-[-0.01em] uppercase text-white">
                 SCHEDULE A<br />CONFIDENTIAL<br />CONSULTATION
               </h3>
-              <p className="mt-3.5 text-[13.5px] leading-relaxed text-[#A8A29A] max-w-[330px]">
+              <p className="mt-2.5 text-[13px] leading-relaxed text-[#A8A29A] max-w-[330px]">
                 Privileged legal counsel for critical matrimonial, corporate, civil, and criminal matters.
               </p>
 
-              <div className="mt-7">
-                <div className="font-mono-tech text-[9.5px] tracking-[0.14em] text-[#8A847C] uppercase mb-2.5">
+              <div className="mt-5">
+                <div className="font-mono-tech text-[9.5px] tracking-[0.14em] text-[#8A847C] uppercase mb-2">
                   &#9906; SELECT CHAMBER / OFFICE
                 </div>
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {DESKTOP_BOOKING_CHAMBERS.map((ch) => {
                     const active = ch === selectedChamber;
                     return (
@@ -114,7 +114,7 @@ export default function BookingModal({ isOpen, initialMatter, initialChamber, on
               </div>
             </div>
 
-            <div className="mt-8 pt-5 border-t border-white/10 text-[12px] text-[#B9B3AA] space-y-1.5">
+            <div className="mt-6 pt-4 border-t border-white/10 text-[12px] text-[#B9B3AA] space-y-1">
               <div className="font-mono-tech text-[9.5px] tracking-[0.14em] text-[#C89B54] uppercase mb-2">CONFIDENTIAL PRIVILEGE DESK</div>
               <div>&#9742; &nbsp;+91 9911077828</div>
               <div>&#9993; &nbsp;lawyersandhya@gmail.com</div>
@@ -123,7 +123,7 @@ export default function BookingModal({ isOpen, initialMatter, initialChamber, on
             </div>
           </div>
 
-          <div className="col-span-7 bg-[#EFECE7] text-[#141413] p-8 xl:p-10 relative flex flex-col justify-center">
+          <div className="col-span-7 bg-[#EFECE7] text-[#141413] p-7 xl:p-9 relative flex flex-col justify-center">
             <button
               type="button"
               onClick={onClose}
@@ -142,7 +142,7 @@ export default function BookingModal({ isOpen, initialMatter, initialChamber, on
               </div>
 
               {!desktopSuccessMsg ? (
-                <form onSubmit={handleDesktopSubmit} className="mt-5 space-y-4">
+                <form onSubmit={handleDesktopSubmit} className="mt-4 space-y-3.5">
                   <div>
                     <label htmlFor="bkName" className="booking-label">
                       YOUR FULL NAME <span className="text-[#E6511A]">*</span>
@@ -240,7 +240,7 @@ export default function BookingModal({ isOpen, initialMatter, initialChamber, on
                       value={desktopNote}
                       onChange={(e) => setDesktopNote(e.target.value)}
                       placeholder="Briefly describe your legal requirement or urgent matter..."
-                      className="booking-input resize-none"
+                      className="booking-input resize-none no-scrollbar"
                     />
                   </div>
 

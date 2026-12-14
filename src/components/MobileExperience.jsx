@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CHAMBERS, DOSSIERS, PROCESS_STEPS } from '../data/firmData';
-import ScalesIcon from './ScalesIcon';
 
 export default function MobileExperience({
   onNavigate,
@@ -12,7 +11,13 @@ export default function MobileExperience({
   onOpenStories,
   onCopy
 }) {
+  const mobileRootRef = useRef(null);
+  const mTimelineRef = useRef(null);
+  const mOrbRef = useRef(null);
+  const mSpineFillRef = useRef(null);
+  const mStepRefs = useRef([]);
   const [carouselIdx, setCarouselIdx] = useState(0);
+  const [mActiveStepIdx, setMActiveStepIdx] = useState(0);
 
   const handleCarouselScroll = (e) => {
     const el = e.currentTarget;
@@ -20,11 +25,80 @@ export default function MobileExperience({
     if (idx !== carouselIdx) setCarouselIdx(idx);
   };
 
+  // Lightweight IntersectionObserver reveal + scroll-driven Section 03 white orb on Mobile
+  useEffect(() => {
+    const root = mobileRootRef.current;
+    if (!root) return;
+
+    const revealEls = root.querySelectorAll('.m-reveal');
+    let observer = null;
+    if (!('IntersectionObserver' in window)) {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      revealEls.forEach((el) => observer.observe(el));
+    }
+
+    let rafId = null;
+    const updateMobileTimeline = () => {
+      rafId = null;
+      const timeline = mTimelineRef.current;
+      const orb = mOrbRef.current;
+      const fill = mSpineFillRef.current;
+      const first = mStepRefs.current[0];
+      const last = mStepRefs.current[PROCESS_STEPS.length - 1];
+      if (!timeline || !orb || !fill || !first || !last) return;
+
+      const rect = timeline.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const startY = vh * 0.72;
+      const endY = vh * 0.3;
+      const total = Math.max(1, rect.height + (startY - endY) * 0.35);
+      const raw = (startY - rect.top) / total;
+      const progress = Math.min(1, Math.max(0, raw));
+
+      const yStart = first.offsetTop + first.offsetHeight / 2 - 7;
+      const yEnd = last.offsetTop + last.offsetHeight / 2 - 7;
+      const yNow = yStart + (yEnd - yStart) * progress;
+
+      orb.style.transform = `translate3d(0, ${yNow}px, 0)`;
+      fill.style.transform = `scaleY(${progress})`;
+
+      const nextIdx = Math.min(PROCESS_STEPS.length - 1, Math.floor(progress * 3.99));
+      setMActiveStepIdx((prev) => (prev === nextIdx ? prev : nextIdx));
+    };
+
+    const onScroll = () => {
+      if (rafId === null) rafId = window.requestAnimationFrame(updateMobileTimeline);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateMobileTimeline();
+
+    return () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
-    <div className="mobile-only">
-      {/* MOBILE SECTION 01 — HERO */}
+    <div ref={mobileRootRef} className="mobile-only">
+      {/* MOBILE SECTION 01 — HERO (Header lives inside Hero only) */}
       <section id="m-home" className="hero-surface grain-light relative text-[#141413] overflow-hidden">
-        <header className="relative z-40 border-b border-[#141413]/10 px-5 h-[62px] flex items-center justify-between">
+        <header className="mobile-header px-5 h-[62px] flex items-center justify-between text-[#141413]">
           <a
             href="#m-home"
             onClick={(e) => {
@@ -46,7 +120,6 @@ export default function MobileExperience({
             <span className="w-5 h-[1.8px] bg-[#141413] rounded-full" />
           </button>
         </header>
-
         <div className="relative z-10 px-5 pt-7 pb-6">
           <div className="font-mono-tech text-[10px] tracking-[0.13em] text-[#35322E] uppercase">
             SUPREME COURT <span className="text-[#E6511A] mx-1">&bull;</span> HIGH COURT{' '}
@@ -92,7 +165,7 @@ export default function MobileExperience({
             />
           </div>
 
-          <div className="frosted-card relative z-20 rounded-[20px] px-4 py-4 grid grid-cols-3 divide-x divide-[#141413]/10 text-center">
+          <div className="m-reveal frosted-card relative z-20 rounded-[20px] px-4 py-4 grid grid-cols-3 divide-x divide-[#141413]/10 text-center">
             <div className="px-1">
               <div className="text-[19px] font-bold tracking-[-0.02em] text-[#141413]">3,000+</div>
               <div className="text-[11px] text-[#5B564E] mt-0.5">Clients</div>
@@ -125,33 +198,23 @@ export default function MobileExperience({
           </div>
         </div>
 
-        <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
-          <div>
-            <div className="font-serif-ed text-[14.5px] tracking-[0.04em] text-[#F5F2EB] uppercase">SANDHYA GUPTA &amp; ASSOCIATES</div>
-            <div className="font-mono-tech text-[8.5px] tracking-[0.14em] text-[#8E877E] uppercase mt-0.5">ADVOCATES &amp; SOLICITORS &middot; EST. 2009</div>
-          </div>
-          <button type="button" onClick={onOpenDrawer} className="flex flex-col items-center gap-1 text-[#D8D3CA]">
-            <span className="w-5 h-[1.5px] bg-current" />
-            <span className="w-5 h-[1.5px] bg-current" />
-            <span className="font-mono-tech text-[7.5px] tracking-[0.12em]">MENU</span>
-          </button>
-        </div>
-
         <div className="practice-surface grain-dark relative px-5 pt-8 pb-7">
           <div className="relative z-10">
-            <div className="font-mono-tech text-[10px] tracking-[0.14em] text-[#9A938A] uppercase">01 &mdash; 04 / LEGAL DOSSIERS</div>
-            <h2 className="mt-2 font-display uppercase text-[50px] leading-[0.94]">
-              <span className="block text-[#F5F2EB]">PRACTICE AREAS</span>
-              <span className="block text-[#E6511A]">THAT PROTECT</span>
-            </h2>
+            <div className="m-reveal">
+              <div className="font-mono-tech text-[10px] tracking-[0.14em] text-[#9A938A] uppercase">01 &mdash; 04 / LEGAL DOSSIERS</div>
+              <h2 className="mt-2 font-display uppercase text-[50px] leading-[0.94]">
+                <span className="block text-[#F5F2EB]">PRACTICE AREAS</span>
+                <span className="block text-[#E6511A]">THAT PROTECT</span>
+              </h2>
+            </div>
 
-            <div className="mt-7 space-y-3.5">
+            <div className="m-reveal mt-7 space-y-3.5">
               {DOSSIERS.map((d) => {
                 const isActive = d.id === activeDossierId;
                 return (
                   <div key={d.id} className="relative">
                     {isActive ? (
-                      <>
+                      <div className="dossier-active-sheet">
                         <div className="flex items-end">
                           <div className="px-3.5 py-1 rounded-t-[9px] bg-[#EFE6CE] font-mono-tech text-[9.5px] font-semibold tracking-[0.12em] text-[#7D4B2A] uppercase">
                             CASE FILE
@@ -181,7 +244,7 @@ export default function MobileExperience({
                             </button>
                           </div>
                         </div>
-                      </>
+                      </div>
                     ) : (
                       <button type="button" onClick={() => onSelectDossier(d.id)} className="w-full text-left group">
                         <div className="flex items-end">
@@ -212,23 +275,8 @@ export default function MobileExperience({
 
       {/* MOBILE SECTION 03 — PROCESS & CHAMBERS */}
       <section id="m-process" className="mobile-process-grid relative border-t border-white/10">
-        <div className="px-5 py-3.5 bg-[#0D0C0A] border-b border-white/10 flex items-center justify-between">
-          <div>
-            <div className="font-serif-ed text-[14.5px] tracking-[0.03em] text-[#F5F2EB] uppercase">SANDHYA GUPTA &amp; ASSOCIATES</div>
-            <div className="font-mono-tech text-[8.5px] tracking-[0.14em] text-[#8A847C] uppercase mt-0.5">CHAMBERS &amp; PROCESS</div>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="font-mono-tech text-[9px] tracking-[0.12em] text-[#9A938A] uppercase">DELHI &bull; IN</span>
-            <button type="button" onClick={onOpenDrawer} className="flex flex-col items-center gap-1 text-[#D8D3CA] border-l border-white/15 pl-3">
-              <span className="w-4 h-[1.5px] bg-current" />
-              <span className="w-4 h-[1.5px] bg-current" />
-              <span className="font-mono-tech text-[7px] tracking-[0.12em]">MENU</span>
-            </button>
-          </div>
-        </div>
-
         <div className="px-4 pt-6 pb-8">
-          <div className="relative rounded-[16px] overflow-hidden border border-[#E6511A]/45 shadow-[0_0_32px_rgba(230,81,26,0.18)] bg-[#0C0B09]">
+          <div className="m-reveal relative rounded-[16px] overflow-hidden border border-[#E6511A]/45 shadow-[0_0_32px_rgba(230,81,26,0.18)] bg-[#0C0B09]">
             <div className="relative h-[285px]">
               <img src="./assets/courthouse_backlit.jpg" alt="Delhi NCR Courthouse Backlit" loading="lazy" className="w-full h-full object-cover object-center" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0D0B0A]/90 via-[#0D0B0A]/20 to-[#0D0B0A]/45" />
@@ -262,7 +310,7 @@ export default function MobileExperience({
             </div>
           </div>
 
-          <div className="mt-8 px-1">
+          <div className="m-reveal mt-8 px-1">
             <div className="flex items-center gap-3">
               <span className="font-mono-tech text-[10.5px] font-semibold tracking-[0.14em] text-[#E6511A] uppercase">THE WAY WE WORK</span>
               <span className="h-[1px] w-16 bg-gradient-to-r from-[#E6511A] to-transparent" />
@@ -273,17 +321,34 @@ export default function MobileExperience({
               <span className="block font-bold">zero guesswork.</span>
             </h2>
 
-            <div className="mt-7 relative pl-6 space-y-5">
-              <div className="absolute left-[4px] top-3 bottom-3 w-[1.5px] bg-gradient-to-b from-[#E6511A] via-[#E6511A]/80 to-[#E6511A]/35" />
-              {PROCESS_STEPS.map((step) => (
-                <div key={step.num} className="relative flex items-center gap-3">
-                  <span className="absolute -left-[24px] w-2.5 h-2.5 rounded-full bg-[#E6511A] shadow-[0_0_10px_#E6511A]" />
-                  <span className="px-2.5 py-0.5 rounded-full border border-[#E6511A]/80 bg-[#E6511A]/10 font-mono-tech text-[10.5px] text-[#E6511A]">
-                    {step.num}
-                  </span>
-                  <span className="text-[14px] text-[#E6E2DA] font-medium">{step.title}</span>
-                </div>
-              ))}
+            <div ref={mTimelineRef} className="mt-7 relative pl-7 space-y-5">
+              <div className="absolute left-[7px] top-3 bottom-3 w-[2px] bg-[#E6511A]/20 rounded-full" />
+              <div
+                ref={mSpineFillRef}
+                className="absolute left-[7px] top-3 bottom-3 w-[2px] bg-gradient-to-b from-[#E6511A] via-[#F28C63] to-white rounded-full origin-top"
+                style={{ transform: 'scaleY(0)' }}
+              />
+              <span ref={mOrbRef} className="process-orb" aria-hidden="true" />
+              {PROCESS_STEPS.map((step, idx) => {
+                const isActive = idx === mActiveStepIdx;
+                return (
+                  <button
+                    key={step.num}
+                    ref={(el) => {
+                      mStepRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    onClick={() => setMActiveStepIdx(idx)}
+                    className={`process-step w-full text-left relative flex items-center gap-3 ${isActive ? 'is-active' : ''}`}
+                  >
+                    <span className="step-dot absolute -left-[26px] w-3 h-3 rounded-full" />
+                    <span className="step-num-badge inline-flex items-center justify-center min-w-[34px] h-[24px] px-2 rounded-[6px] text-[13.5px] leading-none shrink-0">
+                      {step.num}
+                    </span>
+                    <span className="step-title text-[14px] font-medium">{step.title}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="mt-9 flex justify-center">
@@ -298,21 +363,7 @@ export default function MobileExperience({
 
       {/* MOBILE SECTION 04 — CLIENT VOICES CAROUSEL & STACKED KINETIC FOOTER */}
       <section id="m-testimonials" className="bg-[#11100E] border-t border-white/10">
-        <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="font-display text-[16px] tracking-[0.04em] text-[#F5F2EB] uppercase">SANDHYA GUPTA &amp; ASSOCIATES</span>
-            <ScalesIcon className="w-4 h-4 text-[#C89B54]" strokeMain="3.6" strokePans="3" />
-          </div>
-          <button type="button" onClick={onOpenDrawer} className="flex items-center gap-2 font-mono-tech text-[10px] tracking-[0.12em] text-[#D8D3CA] uppercase">
-            <span>MENU</span>
-            <span className="flex flex-col gap-1">
-              <span className="w-4 h-[1.5px] bg-current" />
-              <span className="w-4 h-[1.5px] bg-current" />
-            </span>
-          </button>
-        </div>
-
-        <div className="py-7">
+        <div className="m-reveal py-7">
           <div className="flex justify-center">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#1C1A17] border border-white/15 font-mono-tech text-[9.5px] tracking-[0.14em] text-[#E6E2DA] uppercase">
               <span className="text-[#F5F2EB]">&#10022;</span> CLIENT VOICES

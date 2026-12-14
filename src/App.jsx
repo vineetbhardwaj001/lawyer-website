@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import BookingModal from './components/BookingModal';
 import DesktopExperience from './components/DesktopExperience';
 import DossierModal from './components/DossierModal';
@@ -6,6 +9,8 @@ import MobileDrawer from './components/MobileDrawer';
 import MobileExperience from './components/MobileExperience';
 import StoriesModal from './components/StoriesModal';
 import Toast from './components/Toast';
+
+gsap.registerPlugin(ScrollTrigger);
 
 function resolveMatterType(topic) {
   if (!topic) return 'Matrimonial';
@@ -26,6 +31,8 @@ function resolveChamberLabel(chamber) {
 }
 
 export default function App() {
+  const lenisRef = useRef(null);
+
   const [activeDesktopNav, setActiveDesktopNav] = useState('home');
   const [activeMobileNav, setActiveMobileNav] = useState('m-home');
   const [activeDossierId, setActiveDossierId] = useState(0);
@@ -40,6 +47,32 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState('');
   const toastTimerRef = useRef(null);
 
+  // Synced Lenis Smooth Scroll + GSAP ScrollTrigger on Desktop
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const lenis = new Lenis({
+        duration: 1.1,
+        smoothWheel: true,
+        wheelMultiplier: 0.95
+      });
+      lenisRef.current = lenis;
+
+      lenis.on('scroll', ScrollTrigger.update);
+      const tick = (time) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+
+      return () => {
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+        lenisRef.current = null;
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
+
   const navigateToSection = useCallback((sectionId) => {
     setDrawerOpen(false);
     if (sectionId.startsWith('m-')) {
@@ -49,11 +82,16 @@ export default function App() {
     }
 
     const target = document.getElementById(sectionId);
-    if (target) {
+    if (!target) return;
+
+    if (lenisRef.current && !sectionId.startsWith('m-')) {
+      lenisRef.current.scrollTo(target, { offset: 0, duration: 1.05 });
+    } else {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', `#${sectionId}`);
-      }
+    }
+
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', `#${sectionId}`);
     }
   }, []);
 
@@ -131,10 +169,15 @@ export default function App() {
     };
   }, []);
 
-  // Body scroll lock & Escape key handler for overlays
+  // Body scroll lock, Lenis pause & Escape key handler for overlays
   useEffect(() => {
     const anyOverlayOpen = bookingState.isOpen || Boolean(modalDossier) || storiesOpen || drawerOpen;
     document.body.classList.toggle('is-modal-open', anyOverlayOpen);
+
+    if (lenisRef.current) {
+      if (anyOverlayOpen) lenisRef.current.stop();
+      else lenisRef.current.start();
+    }
 
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return;
